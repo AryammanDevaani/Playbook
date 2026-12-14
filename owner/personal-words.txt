@@ -1,0 +1,4 @@
+# Words that tie a file to you: your name, accounts, domains, Firebase IDs, folder names. One per line, matched
+# without regard to case. check-playbook refuses them in every general file (everything outside owner/ and temp/),
+# so you can share the general files without leaking anything. Project folder names go in projects.txt, not here.
+# Lines starting with # are ignored. Keep this file private.

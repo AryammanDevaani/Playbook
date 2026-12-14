@@ -1,0 +1,28 @@
+#!/bin/sh
+# Git's commit-msg hook for every project (playbook 4.36, the owner's rule of 2026-10-23): the first line
+# says what changed in at most 50 characters with no full stop, an empty line comes before any body, and
+# quotation marks are the curly ones (’ “ ”), never straight. Turned on by scripts/git-hooks.sh.
+# Messages Git writes itself (a merge, a revert) are left alone.
+
+msg=$(sed -e '/^# ------------------------ >8 ------------------------$/,$d' -e '/^#/d' "$1")
+first=$(printf '%s\n' "$msg" | sed -n 1p)
+case "$first" in "Merge "*|"Revert "*) exit 0 ;; esac
+fail=0
+
+n=$(printf '%s' "$first" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')
+if [ "$n" -gt 50 ]; then
+  echo "commit-msg: the first line is $n characters; at most 50 (4.36). Put the detail in the body."
+  fail=1
+fi
+case "$first" in *.) echo "commit-msg: the first line ends with a full stop; drop it (4.36)."; fail=1 ;; esac
+if [ -n "$(printf '%s\n' "$msg" | sed -n 2p)" ]; then
+  echo "commit-msg: leave the second line empty, then write the body (4.36)."
+  fail=1
+fi
+if printf '%s\n' "$msg" | grep -q "[\"']"; then
+  echo "commit-msg: straight quotation marks found; use ’ “ ” instead (4.36)."
+  fail=1
+fi
+
+[ "$fail" -eq 0 ] || { echo "commit-msg: commit stopped; reword the message and commit again."; exit 1; }
+exit 0

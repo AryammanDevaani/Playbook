@@ -1,0 +1,4 @@
+# Project notes the notes copy (scripts/notes-copy.sh) never copies into the hub.
+# One per line: <ProjectFolder>/<path inside the project>. Lines starting with # are ignored.
+# A file is listed only while it holds business details, which live only in your Claude docs;
+# once the project moves them out, the line is removed.

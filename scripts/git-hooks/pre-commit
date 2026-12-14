@@ -1,0 +1,29 @@
+#!/bin/sh
+# Git's pre-commit hook for every project (playbook directive 2): refuses a commit that stages a secret.
+# Turned on by scripts/git-hooks.sh (core.hooksPath). Names the file, never prints what it found.
+#
+# Refused: an env file other than .env.example, a key or certificate file, a service-account file, and
+# any added line shaped like a live or test key. The fix: unstage it and move the value into .env.local.
+
+keys='sk_(live|test)_[A-Za-z0-9]{8}|rk_(live|test)_[A-Za-z0-9]{8}|rzp_(live|test)_[A-Za-z0-9]{6}|AIza[0-9A-Za-z_-]{30}|-----BEGIN [A-Z ]*PRIVATE KEY|"private_key": *"-----|ghp_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9_]{20}|xox[bp]-[0-9]|re_[A-Za-z0-9]{8}_[A-Za-z0-9]{16}'
+fail=0
+
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -n "$files" ] || exit 0
+while IFS= read -r f; do
+  case "$f" in
+    .env.example|*/.env.example) ;;
+    .env|.env.*|*/.env|*/.env.*|*.pem|*.p12|*.pfx|*.key|*service-account*.json|*firebase-adminsdk*.json|id_rsa|id_ed25519|*/id_rsa|*/id_ed25519)
+      echo "pre-commit: $f is a secrets file and may never be committed (directive 2). Unstage it: git restore --staged -- \"$f\""
+      fail=1; continue ;;
+  esac
+  if git diff --cached -U0 --no-color -- "$f" | grep '^+' | grep -v '^+++' | grep -qE "$keys"; then
+    echo "pre-commit: $f adds text shaped like a key (directive 2). Move the value into .env.local and read it by name."
+    fail=1
+  fi
+done <<LIST
+$files
+LIST
+
+[ "$fail" -eq 0 ] || { echo "pre-commit: commit stopped; nothing was committed."; exit 1; }
+exit 0

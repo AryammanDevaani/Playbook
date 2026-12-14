@@ -1,0 +1,96 @@
+{
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "anthropic-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills",
+        "ref": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba"
+      },
+      "autoUpdate": false
+    }
+  },
+  "enabledPlugins": {
+    "example-skills@anthropic-agent-skills": true,
+    "document-skills@anthropic-agent-skills": true,
+    "claude-api@anthropic-agent-skills": true,
+    "security-guidance@claude-plugins-official": true,
+    "claude-security@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "pr-review-toolkit@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": true,
+    "feature-dev@claude-plugins-official": true,
+    "typescript-lsp@claude-plugins-official": true,
+    "claude-md-management@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": true,
+    "hookify@claude-plugins-official": true,
+    "mcp-server-dev@claude-plugins-official": true,
+    "plugin-dev@claude-plugins-official": true,
+    "agent-sdk-dev@claude-plugins-official": true,
+    "playground@claude-plugins-official": true,
+    "session-report@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push --delete*)",
+      "Bash(git push *--delete*)",
+      "Bash(git push * -d *)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push *--tags*)",
+      "Bash(git tag *)",
+      "Bash(git rebase *)",
+      "Bash(git reset --hard*)",
+      "Bash(git * --no-verify*)",
+      "Bash(git config *core.hooksPath*)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/*service-account*.json)",
+      "Read(**/.env.vercel-*)",
+      "Read(**/.env.netlify-*)",
+      "Bash(vercel)",
+      "Bash(vercel *)",
+      "Bash(npx vercel*)",
+      "Bash(npx --yes vercel*)",
+      "Bash(npx -y vercel*)",
+      "Bash(*api.vercel.com*)",
+      "Bash(netlify)",
+      "Bash(netlify *)",
+      "Bash(npx netlify*)",
+      "Bash(npx --yes netlify*)",
+      "Bash(npx -y netlify*)",
+      "Bash(*api.netlify.com*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ../_playbook/scripts/session-start.sh"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh ../_playbook/scripts/notes-copy.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

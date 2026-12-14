@@ -1,0 +1,4 @@
+# One project folder per line (relative to the parent of _playbook, or an absolute path). Lines starting with # are ignored by sync.
+# check-playbook refuses these names in general files, except a name marked “ordinary-word” below (a plain English word that general rules use too).
+# Replace the example with your own project folders.
+ExampleShop

@@ -1,0 +1,43 @@
+#!/bin/sh
+# Git's pre-push hook for every project (playbook directive 11 and 4.36): refuses what a push may never do.
+# Turned on by scripts/git-hooks.sh. Git hands it one line per branch or tag being pushed.
+#
+# Always refused: pushing a tag, deleting a branch on GitHub, and any push that is not a fast-forward
+# (a force push, or rewritten history).
+# A live branch moves only with PLAYBOOK_RELEASE=yes set for that one command, which the agent sets only
+# after the owner's two yeses for that release (directive 11). `live` always counts; a repository whose main
+# publishes the live site adds it with `git config --add playbook.live main`. `live` also moves only to
+# what `test` on GitHub already holds.
+
+remote=$1
+live="live $(git config --get-all playbook.live | tr '\n' ' ')"
+fail=0
+no() { echo "pre-push: $1"; fail=1; }
+zero() { case "$1" in *[!0]*) return 1 ;; *) return 0 ;; esac; }
+
+while read -r lref lsha rref rsha; do
+  case "$rref" in
+    refs/tags/*) no "${rref#refs/tags/} is a tag; tags are never pushed (directive 11)."; continue ;;
+  esac
+  branch=${rref#refs/heads/}
+  if zero "$lsha"; then no "that would delete $branch on GitHub; branches there are never deleted (directive 11)."; continue; fi
+  if ! zero "$rsha"; then
+    if ! git cat-file -e "$rsha^{commit}" 2>/dev/null; then
+      no "GitHub's $branch has commits this computer does not; pull them first, never force."; continue
+    elif ! git merge-base --is-ancestor "$rsha" "$lsha"; then
+      no "$branch would lose commits on GitHub (a force push or rewritten history); never done (directive 11)."; continue
+    fi
+  fi
+  for b in $live; do
+    [ "$branch" = "$b" ] || continue
+    if [ "${PLAYBOOK_RELEASE:-}" != "yes" ]; then
+      no "$branch is the live site; it moves only after the owner's two yeses, with PLAYBOOK_RELEASE=yes (directive 11)."
+    elif [ "$b" = "live" ] && git rev-parse -q --verify "refs/remotes/$remote/test" >/dev/null \
+      && ! git merge-base --is-ancestor "$lsha" "refs/remotes/$remote/test"; then
+      no "live moves only to what test on GitHub already holds: git push $remote test:live (directive 11)."
+    fi
+  done
+done
+
+[ "$fail" -eq 0 ] || { echo "pre-push: push stopped; nothing was sent."; exit 1; }
+exit 0
