@@ -1,10 +1,10 @@
-<!-- PLAYBOOK-VERSION: 1.0.0 -->
+<!-- PLAYBOOK-VERSION: 1.0.1 -->
 <!-- PLAYBOOK-UPDATED: 2026-12-14 -->
 <!-- DO NOT EDIT THIS COPY INSIDE A PROJECT. Edit the master in "_playbook/" beside the projects (this file and the playbook/ folder) and run sync-playbook. -->
 
 # Engineering Playbook
 
-Version 1.0.0 - updated 2026-12-14. Written from the owner’s production sites. Which project holds a working example of a rule is listed in `owner/EXAMPLES.md` in the `_playbook` repo, never here.
+Version 1.0.1 - updated 2026-12-14. Written from the owner’s production sites. Which project holds a working example of a rule is listed in `owner/EXAMPLES.md` in the `_playbook` repo, never here.
 
 This file is **generic on purpose**. It holds the stack, the patterns, the rules and the document system we reuse. It never holds a project’s own IDs, domains, keys or data. Those live in `docs/PROJECT_PROFILE.md` inside each project.
 

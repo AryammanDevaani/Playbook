@@ -53,6 +53,17 @@ for dirpath, dirs, files in os.walk(root):
             if word.lower() in text.lower():
                 problems.append(f"{os.path.relpath(path, root)} holds “{word}” from owner/personal-words.txt: personal details belong only in owner/")
 
+# 1c. Curly quotation marks and apostrophes in every general Markdown file, outside code.
+for dirpath, dirs, files in os.walk(root):
+    rel = os.path.relpath(dirpath, root)
+    dirs[:] = [d for d in dirs if not d.startswith(".") and not (rel == "." and d in ("owner", "temp"))]
+    for fn in files:
+        if fn.endswith(".md"):
+            path = os.path.join(dirpath, fn)
+            prose = re.sub(r"```.*?```|`[^`\n]*`|<!--.*?-->", "", read(path), flags=re.S)
+            if re.search(r"['\"]", prose):
+                problems.append(f"{os.path.relpath(path, root)} has a straight quotation mark or apostrophe outside code: use ’ “ ”")
+
 # 2. Version: header, visible line and newest changelog entry agree.
 head = re.search(r"<!-- PLAYBOOK-VERSION: (\S+) -->", core)
 date = re.search(r"<!-- PLAYBOOK-UPDATED: (\S+) -->", core)

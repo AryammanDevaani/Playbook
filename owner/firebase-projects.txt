@@ -1,4 +1,4 @@
 # One line per project: <folder>=<the only Firebase project ID it may use>.
-# A Firebase project belongs to exactly ONE project. No project may use, reference, query or deploy to another's.
+# A Firebase project belongs to exactly ONE project. No project may use, reference, query or deploy to another’s.
 # Checked by check-isolation (runs automatically at session start). Replace the example with your own.
 ExampleShop=example-shop-firebase-id
